@@ -1,0 +1,14 @@
+*.exe
+*.out
+*.o
+*.obj
+
+*.pdb
+*.ilk
+
+*.ch8
+
+.vscode/
+
+.DS_Store
+Thumbs.db
