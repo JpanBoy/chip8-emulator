@@ -1,3 +1,5 @@
+#define SDL_MAIN_HANDLED
+#include <SDL2/SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -21,6 +23,7 @@ typedef struct
     uint8_t soundTimer;
 
     uint8_t display[64 * 32];
+    uint8_t keypad[16];
 } Chip8;
 
 typedef struct
@@ -66,6 +69,13 @@ const uint8_t font[80] = {
     0xF0, 0x80, 0xF0, 0x80, 0xF0,
     // F
     0xF0, 0x80, 0xF0, 0x80, 0x80
+};
+
+static const SDL_Scancode keymap[16] = {
+    SDL_SCANCODE_0, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3,
+    SDL_SCANCODE_Q, SDL_SCANCODE_W, SDL_SCANCODE_E, SDL_SCANCODE_R,
+    SDL_SCANCODE_A, SDL_SCANCODE_S, SDL_SCANCODE_D, SDL_SCANCODE_F,
+    SDL_SCANCODE_Z, SDL_SCANCODE_X, SDL_SCANCODE_C, SDL_SCANCODE_V 
 };
 uint8_t running = 1;
 
@@ -150,7 +160,6 @@ uint16_t fetch(Chip8 *cpu){
 void execute(Chip8 *cpu, Instruction instrSet){
     uint8_t vx, vy;
     uint16_t sum;
-
     uint8_t uints[3];
     switch (instrSet.instr)
     {
@@ -160,6 +169,9 @@ void execute(Chip8 *cpu, Instruction instrSet){
                 cpu->SP--;
                 cpu->PC = cpu->stack[cpu->SP];
             }
+        }
+        if (instrSet.opcode == 0x00E0){
+            memset(cpu->display, 0, sizeof(cpu->display));
         }
         break;
     case 0x1:
@@ -230,13 +242,42 @@ void execute(Chip8 *cpu, Instruction instrSet){
         cpu->V[instrSet.reg] = (rand() % 256) & instrSet.value;
         break;
     case 0xD:
+
         draw(cpu, cpu->V[instrSet.reg], cpu->V[instrSet.reg2], instrSet.n);
+        break;
+    case 0xE:
+        switch (instrSet.value)
+        {
+        case 0x9E:
+            if (cpu->V[instrSet.reg] < 16 && 
+                (cpu->keypad[cpu->V[instrSet.reg]])){
+                    cpu->PC += 2;
+                }
+            break;
+        case 0xA1:
+            if (cpu->V[instrSet.reg] < 16 && 
+                (!cpu->keypad[cpu->V[instrSet.reg]])){
+                    cpu->PC += 2;
+                }
+            break;
+        default:
+            break;
+        }
         break;
     case 0xF:
         switch (instrSet.value)
         {
         case 0x07:
             cpu->V[instrSet.reg] = cpu->delayTimer;
+            break;
+        case 0x0A:
+            for (int i=0; i < 16; i++){
+                if (cpu->keypad[i]){
+                    cpu->V[instrSet.reg] = i;
+                    return;
+                }
+            }
+            cpu->PC -= 2;
             break;
         case 0x15:
             cpu->delayTimer = cpu->V[instrSet.reg];
@@ -279,6 +320,7 @@ void execute(Chip8 *cpu, Instruction instrSet){
 
 Instruction decode(uint16_t opcode){
     Instruction instrSet;
+    instrSet.opcode = opcode;
     instrSet.instr = opcode >> 12;
     instrSet.reg = opcode >> 8 & 0x0F;
     instrSet.reg2 = opcode >> 4 & 0xF;
@@ -286,122 +328,68 @@ Instruction decode(uint16_t opcode){
     instrSet.addr = opcode & 0xFFF;
     instrSet.n = opcode & 0xF;
     return instrSet;
-    // uint8_t vx, vy;
-    // uint16_t sum;
-    // switch (instr)
-    // {
-    // case 0x0:
-    //     if (opcode == 0x00EE){
-    //         if (cpu->SP > 0) {
-    //             cpu->SP--;
-    //             cpu->PC = cpu->stack[cpu->SP];
-    //         }
-    //     }
-    //     break;
-    // case 0x1:
-    //     cpu->PC = addr;
-    //     break;
-    // case 0x2:
-    //     if (cpu->SP < 16) {
-    //         cpu->stack[cpu->SP] = cpu->PC;
-    //         cpu->SP++;
-    //         cpu->PC = addr;
-    //     }
-    //     break;
-    // case 0x3:
-    //     if (cpu->V[reg] == value) cpu->PC += 0x2;
-    //     break;
-    // case 0x4:
-    //     if (cpu->V[reg] != value) cpu->PC += 0x2;
-    //     break;
-    // case 0x5:
-    //     if (n == 0 && cpu->V[reg] == cpu->V[reg2]) cpu->PC += 0x2;
-    //     break;
-    // case 0x6:
-    //     cpu->V[reg] = value;
-    //     break;
-    
-    // case 0x7:
-    //     cpu->V[reg] += value;
-    //     break;
-    // case 0x8:
-    //     vx = cpu->V[reg];
-    //     vy = cpu->V[reg2];
-    //     if (n == 0) cpu->V[reg] = vy;
-    //     if (n == 1) cpu->V[reg] = vx | vy;
-    //     if (n == 2) cpu->V[reg] = vx & vy;
-    //     if (n == 3) cpu->V[reg] = vx ^ vy;
-    //     if (n == 4){
-    //         sum = vx + vy;
-    //         cpu->V[reg] = sum & 0xFF;
-    //         cpu->V[0xF] = (sum > 255);
-    //     }
-    //     if (n == 5){
-    //         cpu->V[0xF] = (vx >= vy);
-    //         cpu->V[reg] = vx - vy;
-    //     }
-    //     if (n == 6){
-    //         cpu->V[0xF] = vx & 0x01;
-    //         cpu->V[reg] = vx >> 1;
-    //     }
-    //     if (n == 7){
-    //         cpu->V[0xF] = (vy >= vx);
-    //         cpu->V[reg] = vy - vx;
-    //     }
-    //     if (n == 0xE){
-    //         cpu->V[0xF] = vx >> 7 & 0x01;
-    //         cpu->V[reg] = vx << 1;
-    //     }
-    //     break;
-    // case 0x9:
-    //     if (n == 0 && cpu->V[reg] != cpu->V[reg2]) cpu->PC += 0x2;
-    //     break;
-    // case 0xA:
-    //     cpu->I = addr;
-    //     break;
-    // case 0xF:
-    //     switch (value)
-    //     {
-    //     case 0x07:
-    //         cpu->V[reg] = cpu->delayTimer;
-    //         break;
-    //     case 0x15:
-    //         cpu->delayTimer = cpu->V[reg];
-    //         break;
-    //     case 0x18:
-    //         cpu->soundTimer = cpu->V[reg];
-    //         break;
-    //     default:
-    //         break;
-    //     }
-    //     break;
-    // default:
-    //     break;
-    // }
-    // printf("%u\n", cpu->SP);
-    // printf("0x%03X\n", (cpu)->PC);
 }
-void printDisplay(Chip8 *cpu) {
+
+
+void drawPixel(SDL_Renderer *renderer, int x, int y) {
+    SDL_Rect rect = {x*10, y*10, 10, 10};
+    SDL_RenderFillRect(renderer, &rect);
+}
+
+void printDisplay(Chip8 *cpu, SDL_Renderer *renderer) {
     for (int y = 0; y < 32; y++) {
         for (int x = 0; x < 64; x++) {
             int index = x + (y * 64);
 
             if (cpu->display[index]) {
-                printf("#");
+                drawPixel(renderer, x, y);
+                // printf("#");
             } else {
-                printf(" ");
+                // printf(" ");
             }
         }
-        printf("\n");
+        // printf("\n");
     }
 }
 
 int main(int argc, char *argv[]){
     Chip8 cpu;
     srand((unsigned int)time(NULL));
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        printf("SDL initialization failed: %s\n", SDL_GetError());
+        return 1;
+    }
+
+    SDL_Window *window = SDL_CreateWindow(
+        "CHIP-8 Emulator",
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
+        640,
+        320,
+        SDL_WINDOW_SHOWN
+    );
+
+    if (window == NULL) {
+        printf("Window creation failed: %s\n", SDL_GetError());
+        SDL_Quit();
+        return 1;
+    }
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    if (renderer == NULL) {
+        printf("Renderer creation failed: %s\n", SDL_GetError());
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+
     double currentTime;
     double timeAcc = 0.0;
     double timeInterval = 1.0/60.0;
+    double cpuAcc = 0.0;
+    double cpuInterval = 1.0 / 600.0;
     double deltaTime;
     initialize(&cpu);
     if (argc != 2){
@@ -411,46 +399,61 @@ int main(int argc, char *argv[]){
         return 1;
     }
     double lastTime;
-    // uint16_t val;
-    // val = fetch(&cpu);
-    // decode(&cpu, val);
     // for (int i = 0; i < 16; i++) {
     //     printf("V%X: 0x%02X\n", i, (&cpu)->V[i]);
     // }
-    // (&cpu)->V[0] = 0xA2;
-    // (&cpu)->V[1] = 0xAB;
 
-    // decode(&cpu, 0x8014);
-    // double startTime = getTimeSeconds();
-    // lastTime = startTime;
-    // while (running)
-    // {
-    //     currentTime = getTimeSeconds();
-    //     deltaTime = currentTime - lastTime;
-    //     lastTime = currentTime;
-    //     timeAcc += deltaTime;
-    //     while (timeAcc >= timeInterval){
-    //         updateTimers(&cpu);
-    //         timeAcc -= timeInterval;
-    //     }
-    //     Instruction givenInstr = decode(0x602F);
-    //     execute(&cpu, givenInstr);
-    //     for (int i = 0; i < 16; i++) {
-    //         printf("V%X: 0x%02X\n", i, (&cpu)->V[i]);
-    //     }
-    //     running = 0;
-    // }
-    // printf("Delay timer: %u\n", (&cpu)->delayTimer);
-    cpu.I = 0x300;
+    SDL_Event event;
+    uint16_t opcode;
+    Instruction recv_instr;
+    double startTime = getTimeSeconds();
+    lastTime = startTime;
 
-    cpu.memory[0x300] = 0xF0;
-    cpu.memory[0x301] = 0x90;
-    cpu.memory[0x302] = 0xF0;
-    cpu.memory[0x303] = 0x90;
-    cpu.memory[0x304] = 0x90;
+    while (running)
+    {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) {
+                running = 0;
+            }
+        }
+        const Uint8 *ks = SDL_GetKeyboardState(NULL);
+        for (int i = 0; i < 16; i++) cpu.keypad[i] = ks[keymap[i]];
+        currentTime = getTimeSeconds();
+        deltaTime = currentTime - lastTime;
+        lastTime = currentTime;
+        timeAcc += deltaTime;
+        while (timeAcc >= timeInterval){
+            updateTimers(&cpu);
+            timeAcc -= timeInterval;
+            // SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            // SDL_RenderClear(renderer);
 
-    draw(&cpu, 10, 5, 5);
-    printDisplay(&cpu);
-    draw(&cpu, 10, 5, 5);
-    printDisplay(&cpu);
+            // SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            // printDisplay(&cpu, renderer);
+
+            // SDL_RenderPresent(renderer);
+        }
+        cpuAcc += deltaTime;
+
+        while (cpuAcc >= cpuInterval) {
+            opcode = fetch(&cpu);
+            // printf("PC: %03X | Opcode: %04X\n", cpu.PC - 2, opcode);
+            recv_instr = decode(opcode);
+            execute(&cpu, recv_instr);
+
+            cpuAcc -= cpuInterval;
+        }
+
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_RenderClear(renderer);
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        printDisplay(&cpu, renderer);
+
+        SDL_RenderPresent(renderer);
+
+    }
+    printf("Delay timer: %u\n", (&cpu)->delayTimer);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
 }
