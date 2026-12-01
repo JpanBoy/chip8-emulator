@@ -5,7 +5,7 @@ For people who is insterested in this, I will talk about this in more depth next
 
 ## But what is CHIP-8?
 CHIP-8 is an intepreted programming language originally developed in 1970s. It was served as a simple environment for programming games on computers at that era such as COSMAC VIP. For CHIP-8, there are many variations of it,
-for example, there was an original CHIP-8, and there was SUPER CHIP which had been introduced in 1990 and has more opcodes than prior one. My emulator leaned more onto original CHIP-8 intepreter, however, there is also some behavior that resembles SUPER CHIP in my code such as not incrementing I register by instruction 0xFX65 or 0xFX55
+for example, there was an original CHIP-8, and there was SUPER CHIP which had been introduced in 1990 and has more opcodes than prior one. My emulator leaned more onto original CHIP-8 intepreter, however, there is also some behavior that resembles other variations such as leaving I register unchanged after the instruction 0xFX55 and 0xFx65 which associated with CHIP-48 and SUPER CHIP variation.
 
 ## Picture of the code running a game from CHIP-8 ROM
 ![hi](https://i.postimg.cc/RFKfxXdt/si.png)
@@ -27,7 +27,7 @@ Has 4kB (4096 bytes) of RAM with the following layout:<br>
 | Address | Purpose |
 | --- | --- |
 | 0x000-0x1FF | Reserved |
-| 0x050-0x09F | Character font data |
+| 0x050-0x09F | Character font data (Inside reserved area) |
 | 0x200-0xFFF | Available memory for the program |
 
 ### Timers
@@ -36,7 +36,7 @@ Has 4kB (4096 bytes) of RAM with the following layout:<br>
 <code style="color : red">Currently, sound generation isn't connected to the audio</code>
 
 ### Others
-- 640x320 monochromatic display using an array with the size of 64x32
+- 640x320 monochromatic display (SDL2) using an array with the size of 64x32 (actual logical resolution)
 - **keypad array** which stores the state of 16 CHIP-8 keypads
 
 ### Keyboard Mapping
@@ -69,4 +69,8 @@ gcc main.c chip8.c -o emulator.exe -lSDL2
 ```
 Now, you should be able to see a window displaying a game from your ROM
 
-<code style="color : name_color">Disclaimer: Some of the ROMs might not work because of architectural incompatability and variations in CHIP-8 instructions for each era of games</code>
+<code style="color : name_color">Disclaimer: Different CHIP-8 variants and historical interpreters sometimes implement the same instruction differently. Some games also require extensions that this emulator doesn't implement.</code>
+
+##Acknowledgement
+This project was developed with a help of the following resources:
+- https://tobiasvl.github.io/blog/write-a-chip-8-emulator/
