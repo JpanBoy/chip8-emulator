@@ -8,4 +8,4 @@ for example, there was an original CHIP-8, and there was SUPER CHIP which had be
 behavior that resembles SUPER CHIP in my code such as not incrementing I register by instruction 0xFX65 or 0xFX55 (I will elaborate more about this later)
 
 ## Picture of our code running a game from CHIP-8 ROM
-![description](https://postimg.cc/xJjqKGWj)
+![hi](https://i.postimg.cc/RFKfxXdt/si.png)
