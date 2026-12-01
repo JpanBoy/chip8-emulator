@@ -7,5 +7,6 @@ CHIP-8 is an intepreted programming language originally developed in 1970s. It w
 for example, there was an original CHIP-8, and there was SUPER CHIP which had been introduced in 1990 and has more opcodes than prior one. My emulator was leaned more into original CHIP-8 intepreter, however, there is also some
 behavior that resembles SUPER CHIP in my code such as not incrementing I register by instruction 0xFX65 or 0xFX55 (I will elaborate more about this later)
 
-## Picture of our code running a game from CHIP-8 ROM
+## Picture of the code running a game from CHIP-8 ROM
 ![hi](https://i.postimg.cc/RFKfxXdt/si.png)
+![yo](https://i.postimg.cc/R03KXMnp/si2.png)
