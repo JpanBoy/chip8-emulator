@@ -68,3 +68,5 @@ gcc main.c chip8.c -o emulator.exe -lSDL2
 ./emulator.exe yourROMpath.ch8
 ```
 Now, you should be able to see a window displaying a game from your ROM
+
+<code style="color : name_color">Disclaimer: Some of the ROMs might not work because of architectural incompatability and variations in CHIP-8 instructions for each era of games</code>
