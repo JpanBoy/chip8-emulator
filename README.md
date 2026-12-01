@@ -43,3 +43,25 @@ Has 4kB (4096 bytes) of RAM with the following layout:<br>
 | `4 5 6 D` | `Q W E R` |
 | `7 8 9 E` | `A S D F` |
 | `A 0 B F` | `Z X C V` |
+
+## Build Instructions
+For those who want to run their own ROM with this code, the requirements are
+- GCC compiler
+- SDL2 external library
+- Windows with MSYS2 UCRT64 (for the current build setup)
+
+### Installing SDL2 through MSYS2
+```bash
+pacman -S mingw-w64-ucrt-x86_64-SDL2
+```
+
+### Compile
+```bash
+gcc main.c chip8.c -o emulator.exe -lSDL2
+```
+
+### Run
+```bash
+./emulator.exe yourROMpath.ch8
+```
+Now, you should be able to see a window displaying a game from your ROM
