@@ -20,6 +20,8 @@ In this section, I will explain the components of this project
 - 16-bit Stack Pointer **SP** points to stack, used for returning functions
 - Stack used for storing 16-bit address
 
+CPU execution rate on this program is 600Hz
+
 ### Memory Layout
 Has 4kB (4096 bytes) of RAM with the following layout:<br>
 | Address | Purpose |
@@ -31,6 +33,7 @@ Has 4kB (4096 bytes) of RAM with the following layout:<br>
 ### Timers
 - delayTimer which decrements at a rate of 60Hz until it reaches 0
 - soundTimer which decrements at a rate of 60Hz as well
+<code style="color : red">Currently, sound generation isn't connected to the audio</code>
 
 ### Others
 - 640x320 monochromatic display using an array with the size of 64x32
