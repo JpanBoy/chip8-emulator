@@ -72,5 +72,5 @@ Now, you should be able to see a window displaying a game from your ROM
 <code style="color : name_color">Disclaimer: Different CHIP-8 variants and historical interpreters sometimes implement the same instruction differently. Some games also require extensions that this emulator doesn't implement.</code>
 
 ##Acknowledgement
-This project was developed with a help of the following resources:
-- https://tobiasvl.github.io/blog/write-a-chip-8-emulator/
+This project was developed with a help of the following resource:
+- [Guide to making a CHIP-8 emulator](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/) by Tobias V. Langhoff. Was used as a reference for understanding CHIP-8 architecture and instruction sets.
