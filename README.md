@@ -1,12 +1,37 @@
-# CHIP-8 emulator
-TLDR: This is a simple CHIP-8 emulator that was written using C and use SDL2 for graphical rendering.
+# About This Project
+TLDR: This is a simple CHIP-8 emulator that was written using C and use SDL2 for graphical rendering.<br>
+This project was mainly developed to let me explore more about low-level programming, architecture of CPU, and implementation of fetch-decode-execute cycle of CPU of instruction from scratch.<br>
 For people who is insterested in this, I will talk about this in more depth next section which include topics such as its features and architecture, as well as how to run it in your own computer.
 
 ## But what is CHIP-8?
 CHIP-8 is an intepreted programming language originally developed in 1970s. It was served as a simple environment for programming games on computers at that era such as COSMAC VIP. For CHIP-8, there are many variations of it,
-for example, there was an original CHIP-8, and there was SUPER CHIP which had been introduced in 1990 and has more opcodes than prior one. My emulator was leaned more into original CHIP-8 intepreter, however, there is also some
-behavior that resembles SUPER CHIP in my code such as not incrementing I register by instruction 0xFX65 or 0xFX55 (I will elaborate more about this later)
+for example, there was an original CHIP-8, and there was SUPER CHIP which had been introduced in 1990 and has more opcodes than prior one. My emulator leaned more onto original CHIP-8 intepreter, however, there is also some behavior that resembles SUPER CHIP in my code such as not incrementing I register by instruction 0xFX65 or 0xFX55
 
 ## Picture of the code running a game from CHIP-8 ROM
 ![hi](https://i.postimg.cc/RFKfxXdt/si.png)
 ![yo](https://i.postimg.cc/R03KXMnp/si2.png)
+
+## Virtual Machine Specifications
+In this section, I will explain the components of this project
+### CPU components
+- 16 8-bit general purpose registers ranging from **V0-VF** (VF is also used as a flag register which will turns 1 or 0 depends on the rule of each instruction)
+- 1 16-bit index register **I** which points into memory address assigned by other registers
+- 16-bit Program Counter register **PC** pointing to the next instruction in the memory. Starts at address 0x200 by default.
+- 16-bit Stack Pointer **SP** points to stack, used for returning functions
+- Stack used for storing 16-bit address
+
+### Memory Layout
+Has 4kB (4096 bytes) of RAM with the following layout:<br>
+| Address | Purpose |
+| --- | --- |
+| 0x000-0x1FF | Reserved |
+| 0x050-0x09F | Character font data |
+| 0x200-0xFFF | Available memory for the program |
+
+### Timers
+- delayTimer which decrements at a rate of 60Hz until it reaches 0
+- soundTimer which decrements at a rate of 60Hz as well
+
+### Others
+- 640x320 monochromatic display using an array with the size of 64x32
+- **keypad array** which stores the state of 16 CHIP-8 keypads
