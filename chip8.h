@@ -18,7 +18,6 @@ typedef struct
 
     uint8_t display[64 * 32];
     uint8_t keypad[16];
-    uint8_t drawFlag;
 } Chip8;
 
 typedef struct
